@@ -1,0 +1,52 @@
+.preloader {
+  position: fixed;
+  inset: 0;
+  background: #0b0b0b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  filter: drop-shadow(0px 0px 8px rgba(0, 242, 255, 0.4));
+  /* Ensure this container fades out smoothly */
+  pointer-events: all;
+}
+
+.portrait {
+  width: 320px; /* Adjust as needed */
+  max-width: 90vw;
+  height: auto;
+  overflow: visible;
+}
+
+.portrait path {
+  stroke-width: 3;
+  opacity: 0.6;
+  stroke: url(#forgeGradient);
+  fill: none;
+  filter: drop-shadow(0 0 1px rgba(0, 245, 255, 0.2));
+}
+
+
+
+.enter {
+  position: absolute;
+  bottom: 10%;
+  text-align: center;
+  color: #8efcff;
+  font-family: monospace;
+  letter-spacing: 4px;
+  font-size: 14px;
+  animation: pulse 1.6s infinite;
+}
+#lockHUD line {
+  stroke: #00f5ff;
+  stroke-width:2;
+ filter: drop-shadow(0 0 6px rgba(0,245,255,0.8));
+  
+}
+
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
