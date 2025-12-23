@@ -1,10 +1,13 @@
 import { useEffect, useRef, createContext, useContext, ReactNode } from 'react';
 import { gsap } from 'gsap';
-import { ScrollSmoother } from 'gsap/ScrollSmoother'; // Ensure this is from 'gsap/dist/ScrollSmoother' if using the paid tgz
+import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useIsMobile } from '@/hooks/use-mobile';
 
-// Register the plugins
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
+
+// Configure ScrollTrigger for mobile
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 interface SmoothScrollContextType {
   smoother: ScrollSmoother | null;
@@ -20,26 +23,20 @@ interface SmoothScrollProviderProps {
 
 const SmoothScrollProvider = ({ children }: SmoothScrollProviderProps) => {
   const smootherRef = useRef<ScrollSmoother | null>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
-    // Create ScrollSmoother instance
+    // Skip ScrollSmoother on mobile for native scrolling
+    if (isMobile) return;
+
+    // Create ScrollSmoother instance for desktop only
     smootherRef.current = ScrollSmoother.create({
       wrapper: '#smooth-wrapper',
       content: '#smooth-content',
-      smooth: 1.5,           // Desktop smoothness (Keep this high if you like)
-      effects: true,         // Parallax effects
-      
-      // --- MOBILE FIXES ---
-      // 1. Disable JS smoothing on touch devices. 
-      // This lets the iPhone/Android native physics handle the scroll (much smoother).
-      smoothTouch: false, 
-      
-      // 2. Disable scroll normalization. 
-      // While it stops address bar resizing, it often makes scrolling feel "stuck" or "jittery".
-      normalizeScroll: false, 
-      
-      // 3. Optional: Ignore mobile resize events to prevent jumps when the address bar hides
-      ignoreMobileResize: true, 
+      smooth: 1.5,
+      effects: true,
+      smoothTouch: false,
+      normalizeScroll: false,
     });
 
     return () => {
@@ -47,7 +44,16 @@ const SmoothScrollProvider = ({ children }: SmoothScrollProviderProps) => {
         smootherRef.current.kill();
       }
     };
-  }, []);
+  }, [isMobile]);
+
+  // On mobile, render children directly for native scrolling
+  if (isMobile) {
+    return (
+      <SmoothScrollContext.Provider value={{ smoother: null }}>
+        {children}
+      </SmoothScrollContext.Provider>
+    );
+  }
 
   return (
     <SmoothScrollContext.Provider value={{ smoother: smootherRef.current }}>
